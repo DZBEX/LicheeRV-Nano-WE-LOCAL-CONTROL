@@ -1,0 +1,79 @@
+#!/bin/sh
+#
+# Start/stop the LicheeRV Nano Web Console.
+#
+
+NAME=rvnano-webconsole
+DAEMON=/usr/bin/python3
+PROG=/opt/rvnano-webconsole/server.py
+PIDFILE=/var/run/rvnano-webconsole.pid
+
+start() {
+	printf "Starting %s: " "$NAME"
+	if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
+		echo "already running"
+		return 0
+	fi
+	rm -f "$PIDFILE"
+	start-stop-daemon -S -q -b -m -p "$PIDFILE" -x "$DAEMON" -- "$PROG"
+	rc=$?
+	sleep 1
+	if [ "$rc" -eq 0 ] && [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
+		echo "OK"
+	else
+		echo "FAIL"
+		rm -f "$PIDFILE"
+		return 1
+	fi
+}
+
+stop() {
+	printf "Stopping %s: " "$NAME"
+	if [ ! -f "$PIDFILE" ] || ! kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
+		echo "not running"
+		rm -f "$PIDFILE"
+		return 0
+	fi
+	start-stop-daemon -K -q -p "$PIDFILE" -s TERM
+	i=0
+	while [ "$i" -lt 15 ]; do
+		kill -0 "$(cat "$PIDFILE")" 2>/dev/null || break
+		sleep 1
+		i=$((i + 1))
+	done
+	if kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
+		start-stop-daemon -K -q -p "$PIDFILE" -s KILL
+	fi
+	rm -f "$PIDFILE"
+	echo "OK"
+}
+
+status() {
+	if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
+		echo "$NAME is running (pid $(cat "$PIDFILE"))"
+		return 0
+	fi
+	echo "$NAME is stopped"
+	return 1
+}
+
+case "$1" in
+	start)
+		start
+		;;
+	stop)
+		stop
+		;;
+	restart|reload)
+		stop
+		sleep 1
+		start
+		;;
+	status)
+		status
+		;;
+	*)
+		echo "Usage: $0 {start|stop|restart|status}"
+		exit 1
+		;;
+esac

@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#050e17">
+  <title>登录 · LicheeRV Nano 控制台</title>
+  <style>
+    :root {
+      --bg: #050e17;
+      --text: #e8f4fb;
+      --text-2: #b3cada;
+      --muted: #7d9bb0;
+      --faint: #58788d;
+      --accent: #5eead4;
+      --accent-2: #38bdf8;
+      --purple: #a78bfa;
+      --border: rgba(148, 190, 220, .14);
+      --border-strong: rgba(148, 190, 220, .25);
+      --danger: #fb7185;
+      --font: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, -apple-system, "Noto Sans SC", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: var(--font);
+      background:
+        radial-gradient(900px 650px at 8% 12%, rgba(94, 234, 212, .12), transparent 62%),
+        radial-gradient(1000px 700px at 92% 88%, rgba(56, 189, 248, .13), transparent 60%),
+        radial-gradient(700px 500px at 76% 8%, rgba(167, 139, 250, .08), transparent 65%),
+        var(--bg);
+      display: flex;
+      flex-direction: column;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(148, 190, 220, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 190, 220, .035) 1px, transparent 1px);
+      background-size: 54px 54px;
+      -webkit-mask-image: linear-gradient(to bottom, black, transparent 78%);
+      mask-image: linear-gradient(to bottom, black, transparent 78%);
+    }
+    .login-page {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 40px 34px 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(340px, .82fr);
+      gap: 60px;
+      align-items: center;
+    }
+    .brand-lockup { display: flex; align-items: center; gap: 14px; margin-bottom: 52px; }
+    .logo-box { width: 54px; height: 54px; filter: drop-shadow(0 0 22px rgba(94, 234, 212, .22)); }
+    .logo-box svg { display: block; width: 100%; height: 100%; }
+    .mini-brand strong { display: block; font-size: 15px; font-weight: 650; letter-spacing: .01em; }
+    .mini-brand small { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+    .eyebrow { font-size: 11px; font-weight: 650; letter-spacing: .2em; color: var(--accent); text-transform: uppercase; }
+    .login-hero h1 { margin: 14px 0 18px; font-size: clamp(38px, 5vw, 60px); line-height: 1.06; letter-spacing: -.045em; font-weight: 650; }
+    .login-hero h1 span { display: block; color: var(--muted); font-weight: 350; font-size: .74em; margin-top: 10px; letter-spacing: -.02em; }
+    .lead { margin: 0; max-width: 470px; color: var(--text-2); line-height: 1.9; font-size: 15px; }
+    .feature-row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 28px; }
+    .feature-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 7px 12px; border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(11, 26, 40, .55);
+      color: var(--text-2); font-size: 12px;
+    }
+    .feature-pill i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px rgba(94, 234, 212, .8); }
+    .login-card {
+      position: relative;
+      padding: 34px 32px 26px;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      background: linear-gradient(158deg, rgba(17, 36, 53, .88), rgba(7, 19, 31, .9));
+      box-shadow: 0 28px 80px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .045);
+    }
+    .card-head { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 26px; padding: 6px 11px; border-radius: 999px; background: rgba(74, 222, 128, .075); border: 1px solid rgba(74, 222, 128, .18); color: #9ce8b6; font-size: 11.5px; }
+    .card-head i { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 3px rgba(74, 222, 128, .12); }
+    .login-card h2 { margin: 0 0 8px; font-size: 24px; font-weight: 620; letter-spacing: -.02em; }
+    .login-card > p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+    form { margin-top: 25px; }
+    label { display: block; margin: 0 0 7px; color: var(--text-2); font-size: 12px; font-weight: 500; }
+    .field { position: relative; margin-bottom: 18px; }
+    .field > svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; color: var(--faint); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      height: 46px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(4, 15, 26, .55);
+      color: var(--text);
+      font: 14px var(--font);
+      padding: 0 14px 0 40px;
+      outline: none;
+      transition: border-color .18s, box-shadow .18s, background .18s;
+    }
+    input::placeholder { color: var(--faint); }
+    input:hover { border-color: var(--border-strong); }
+    input:focus { border-color: rgba(94, 234, 212, .55); box-shadow: 0 0 0 3px rgba(94, 234, 212, .09); background: rgba(4, 15, 26, .72); }
+    #password { padding-right: 58px; }
+    .toggle-pw { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: var(--muted); font: 12px var(--font); padding: 8px 9px; border-radius: 8px; cursor: pointer; }
+    .toggle-pw:hover { color: var(--accent); background: rgba(94, 234, 212, .07); }
+    .form-error { margin: -2px 0 14px; padding: 9px 11px; border-radius: 9px; border: 1px solid rgba(251, 113, 133, .25); background: rgba(251, 113, 133, .08); color: #ffbec8; font-size: 12px; line-height: 1.5; }
+    .btn-login {
+      width: 100%; height: 46px; margin-top: 4px;
+      display: flex; justify-content: center; align-items: center; gap: 9px;
+      border: 0; border-radius: 11px; cursor: pointer;
+      background: linear-gradient(135deg, #5eead4, #38bdf8);
+      color: #051720;
+      font: 650 14px var(--font);
+      box-shadow: 0 12px 28px rgba(56, 189, 248, .18);
+      transition: filter .18s, transform .18s;
+    }
+    .btn-login:hover { filter: brightness(1.07); }
+    .btn-login:active { transform: translateY(1px); }
+    .btn-login:disabled { opacity: .62; cursor: wait; }
+    .btn-login .arrow { transition: transform .18s; }
+    .btn-login:hover .arrow { transform: translateX(3px); }
+    .hint { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 8px; color: var(--faint); font-size: 11.5px; line-height: 1.5; }
+    .hint i { flex: none; width: 4px; height: 4px; border-radius: 50%; background: var(--faint); }
+    .login-footer { position: relative; max-width: 1180px; width: 100%; margin: 0 auto; padding: 0 34px 22px; display: flex; justify-content: space-between; gap: 12px; color: var(--faint); font-size: 11px; }
+    .login-footer span:first-child { letter-spacing: .08em; text-transform: uppercase; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    @media (max-width: 900px) {
+      .login-page { grid-template-columns: 1fr; gap: 30px; padding: 28px 22px 20px; max-width: 560px; align-content: start; }
+      .brand-lockup { margin-bottom: 0; }
+      .login-hero h1 { font-size: 40px; margin: 12px 0 14px; }
+      .lead { font-size: 14px; }
+      .feature-row { margin-top: 18px; }
+      .login-card { padding: 28px 24px 22px; }
+      .login-footer { padding: 0 22px 20px; max-width: 560px; flex-direction: column; gap: 4px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="login-page">
+    <section class="login-hero" aria-label="产品介绍">
+      <div class="brand-lockup">
+        <div class="logo-box" aria-hidden="true">
+          <svg viewBox="0 0 48 48">
+            <defs>
+              <linearGradient id="logo-gradient" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#6ff2dc"/>
+                <stop offset="1" stop-color="#38a9f8"/>
+              </linearGradient>
+            </defs>
+            <rect x="4" y="4" width="40" height="40" rx="12" fill="url(#logo-gradient)"/>
+            <path d="M20.5 15.5 13 24l7.5 8.5M27.5 15.5 35 24l-7.5 8.5M25.5 13.5l-3 21" fill="none" stroke="#041620" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="mini-brand">
+          <strong>LicheeRV Nano</strong>
+          <small>Web Console</small>
+        </div>
+      </div>
+      <div class="eyebrow">SIPEED · SG2002 · LOCAL CONTROL</div>
+      <h1>LicheeRV Nano<span>控制台</span></h1>
+      <p class="lead">一个轻量、无外部依赖的本地控制面板。从浏览器查看开发板的运行状态、网络接口、Wi‑Fi 与服务。</p>
+      <div class="feature-row">
+        <span class="feature-pill"><i></i>实时状态</span>
+        <span class="feature-pill"><i></i>网络管理</span>
+        <span class="feature-pill"><i></i>Wi‑Fi 配置</span>
+        <span class="feature-pill"><i></i>服务控制</span>
+      </div>
+    </section>
+
+    <main class="login-card">
+      <div class="card-head"><i></i>设备已就绪</div>
+      <h2>登录控制台</h2>
+      <p>请输入管理员凭据以继续。</p>
+      <form id="loginForm" autocomplete="off">
+        <label for="username">用户名</label>
+        <div class="field">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input id="username" name="username" type="text" value="admin" autocomplete="username" spellcheck="false" required>
+        </div>
+        <label for="password">密码</label>
+        <div class="field">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+          <button class="toggle-pw" id="togglePw" type="button" aria-label="显示密码" aria-pressed="false">显示</button>
+        </div>
+        <div id="loginError" class="form-error" role="alert" aria-live="polite" hidden></div>
+        <button id="loginBtn" class="btn-login" type="submit">
+          <span id="loginBtnText">进入控制台</span><span class="arrow">→</span>
+        </button>
+      </form>
+      <div class="hint"><i></i>仅限可信局域网访问，请勿暴露到公网</div>
+    </main>
+  </div>
+  <footer class="login-footer">
+    <span>LicheeRV Nano · Web Console v1.0</span>
+    <span>轻量本地管理 · 无外部依赖</span>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+      var form = document.getElementById("loginForm");
+      var username = document.getElementById("username");
+      var password = document.getElementById("password");
+      var errorBox = document.getElementById("loginError");
+      var button = document.getElementById("loginBtn");
+      var buttonText = document.getElementById("loginBtnText");
+      var toggle = document.getElementById("togglePw");
+      var busy = false;
+
+      toggle.addEventListener("click", function () {
+        var show = password.type === "password";
+        password.type = show ? "text" : "password";
+        toggle.textContent = show ? "隐藏" : "显示";
+        toggle.setAttribute("aria-label", show ? "隐藏密码" : "显示密码");
+        toggle.setAttribute("aria-pressed", show ? "true" : "false");
+        password.focus();
+      });
+
+      form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        if (busy) return;
+        errorBox.hidden = true;
+        if (!username.value.trim() || !password.value) {
+          errorBox.textContent = "请输入用户名和密码。";
+          errorBox.hidden = false;
+          return;
+        }
+        busy = true;
+        button.disabled = true;
+        buttonText.textContent = "正在验证…";
+        try {
+          var response = await fetch("/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username: username.value.trim(), password: password.value })
+          });
+          var data = {};
+          try { data = await response.json(); } catch (err) {}
+          if (response.ok && data.ok) {
+            window.location.replace("/");
+            return;
+          }
+          errorBox.textContent = data.error || "登录失败，请稍后重试。";
+          errorBox.hidden = false;
+          password.focus();
+          password.select();
+        } catch (err) {
+          errorBox.textContent = "无法连接控制台，请检查 USB 连接后重试。";
+          errorBox.hidden = false;
+        } finally {
+          busy = false;
+          button.disabled = false;
+          buttonText.textContent = "进入控制台";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
